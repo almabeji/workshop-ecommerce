@@ -5,3 +5,9 @@
 - Choice: monorepo npm avec workspaces.
 - Alternatives: repositories backend/frontend séparés.
 - Reason: one install/build/test workflow while keeping two separate applications.
+
+## Phase 0
+
+- Choice: keep Docker Desktop and native PowerShell as the primary local environment.
+- Alternatives: WSL2-based development.
+- Reason: Docker, Node.js and Stripe CLI are operational in the current Windows environment; WSL2 requires no prerequisite change for this audit.

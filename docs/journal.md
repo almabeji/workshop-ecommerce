@@ -5,3 +5,12 @@
 - Le workspace était vide et n'était pas encore un dépôt Git.
 - Docker et les outils Node.js ont été détectés.
 - Le premier build frontend a détecté une configuration TypeScript invalide dans `tsconfig.node.json`; `noEmit` a été ajouté.
+
+## Phase 0
+
+- Le dépôt est initialisé avec une seule branche `master` et aucun fichier modifié.
+- Node.js v26.13.1, npm 11.20.0, Git 2.49.0, Docker 29.9.3 et Docker Compose v5.7.0 sont disponibles.
+- Stripe CLI 1.55.17 est installé.
+- WSL1 est déclaré disponible, mais l’environnement actuel utilise Docker Desktop.
+- Aucun fichier `.env` réel n’est présent; les modèles `.env.example` sont disponibles.
+- Les dépendances de production ne présentent aucune vulnérabilité avec `npm audit --omit=dev`.
