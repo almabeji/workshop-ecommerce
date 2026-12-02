@@ -14,3 +14,12 @@
 - WSL1 est déclaré disponible, mais l’environnement actuel utilise Docker Desktop.
 - Aucun fichier `.env` réel n’est présent; les modèles `.env.example` sont disponibles.
 - Les dépendances de production ne présentent aucune vulnérabilité avec `npm audit --omit=dev`.
+
+## Phase 1
+
+- Architecture monorepo complétée avec les dossiers backend/frontend ciblés pour les phases suivantes.
+- Scripts racine `build`, `dev`, `test`, `lint`, `typecheck` et `start` configurés.
+- ESLint et TypeScript sont maintenant vérifiables depuis chaque workspace.
+- Vérifications finales : lint, typecheck et build passants.
+- Le frontend a répondu HTTP 200 sur le port 5173.
+- Le backend a répondu `{"status":"ok"}` sur `/api/health` au port 5001 lors du smoke test.
