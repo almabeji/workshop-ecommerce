@@ -178,6 +178,20 @@
 - [x] Read-only product catalog API smoke test returns HTTP 200 from Atlas
 - [ ] First GitHub Actions run on the target repository and required branch-protection checks enabled
 
+## Phase 13 - Production deployment
+
+- [x] Render Blueprint prepared for the backend and required secret environment variables
+- [x] Vercel configuration prepared for the frontend build and SPA routes
+- [x] Production deployment steps documented without storing credentials
+- [ ] Production MongoDB Atlas database/user and restricted network access configured
+- [ ] Backend deployed on Render; health endpoint returns HTTP 200 with database connected
+- [ ] Frontend deployed on Vercel with production API URL and Stripe publishable key
+- [ ] CORS configured for the exact Vercel production origin
+- [ ] Stripe live-mode webhook configured and signature verified
+- [ ] Production administrator initialized securely
+- [ ] Public storefront and end-to-end payment flow verified
+- [ ] Custom domain connected (optional; none selected yet)
+
 ## Phase 12 - Admin management
 
 - [x] Administrators can edit product catalog details with strict server-side validation

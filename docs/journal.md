@@ -140,6 +140,14 @@
 - Après résolution du problème Atlas, `/api/health` répond HTTP 200 avec `database: connected`, directement sur le backend et via le proxy frontend. La route SPA `/admin/login` et le healthcheck frontend répondent HTTP 200; la lecture de contrôle du catalogue produit répond HTTP 200. Vérifications sans modification des données Atlas.
 - Le backend s’exécute sous l’utilisateur non-root `node`; aucune base locale n’est démarrée. Le workflow GitHub Actions est configuré, mais son exécution distante et les protections de branche restent à vérifier après push/configuration du dépôt.
 
+## Phase 13 - Préparation du déploiement
+
+- L’utilisateur a choisi Render pour l’API et Vercel pour le frontend; aucun domaine personnalisé pour le moment.
+- Ajout de `render.yaml` pour le service Node, son healthcheck et la saisie des secrets dans Render; le plan gratuit est le défaut et peut se mettre en veille.
+- Ajout de `vercel.json` pour le build Vite du workspace frontend et le fallback SPA; ajout de `.vercel/` au `.gitignore`.
+- README documente les étapes Atlas, les variables à saisir dans les dashboards, CORS, Stripe live webhook, bootstrap admin production et les vérifications publiques. Aucun secret de production n’a été demandé ni enregistré.
+- Aucun déploiement public n’a encore été lancé : il faut configurer les accès Atlas/Render/Vercel/Stripe dans leurs interfaces et publier les fichiers de configuration sur GitHub.
+
 ## Phase 12 - Gestion admin
 
 - Ajout de l’édition des produits avec validation stricte; suppression autorisée uniquement si aucun historique de commande ne référence le produit.

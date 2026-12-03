@@ -70,6 +70,53 @@ them. Configure GitHub branch protection to require the `quality` and `docker`
 checks before merging. See the repository's **Actions** tab for results after
 the workflow runs.
 
+## Production deployment (Render + Vercel)
+
+Deployment configuration is prepared in `render.yaml` and `vercel.json`. The
+Render Blueprint uses the free web-service plan by default; free services may
+sleep when idle, so choose a paid always-on plan in Render if the shop must
+respond without a cold start.
+
+1. In MongoDB Atlas, create or select a production database and a dedicated
+   database user. Add the Render service's outbound IP ranges to the Atlas
+   Network Access list; do not allow access from `0.0.0.0/0`. Keep production
+   data separate from development data where possible.
+2. In Render, create a Blueprint from this repository and select the `master`
+   branch. Set the environment variables when prompted; keep sensitive values
+   private:
+   `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL`, `STRIPE_SECRET_KEY`, and
+   `STRIPE_WEBHOOK_SECRET`. Generate a unique production JWT secret locally;
+   enter secrets only in Render's dashboard. Use your production Atlas URI.
+3. Deploy the API. Confirm its `/api/health` endpoint returns HTTP 200 and
+   `database: connected`; save the Render service URL.
+4. In Vercel, import the repository with the repository root as the project
+   root. `vercel.json` sets the frontend build and SPA fallback. Configure
+   `VITE_API_URL` as the Render API URL ending in `/api`, and
+   `VITE_STRIPE_PUBLISHABLE_KEY` with your Stripe **live-mode publishable key**.
+   Redeploy after setting these build-time variables.
+5. Copy the Vercel production URL (origin only, without a path) into Render's
+   `FRONTEND_URL`, then redeploy the API. This exact origin is allowed by CORS.
+6. For production payments, use Stripe live-mode keys. Add a webhook endpoint
+   at `https://<render-service-url>/api/webhooks/stripe` for
+   `payment_intent.succeeded`, `payment_intent.payment_failed`, and
+   `payment_intent.canceled`. Store the generated signing secret only in
+   Render's `STRIPE_WEBHOOK_SECRET`, then redeploy the API. Never put secret
+   Stripe keys in Vercel or frontend variables.
+7. Initialize the first production administrator against the production
+   database using the documented bootstrap command and one-time environment
+   variables. Keep its password in a password manager; do not expose the
+   production database URI or admin credentials in logs or source control.
+8. Verify the Vercel home page and `/admin/login`, the frontend API connection,
+   and the Render health endpoint. Test checkout with Stripe test-mode keys
+   against a staging database/environment first; only then configure live-mode
+   keys for production and run a controlled live payment before opening the
+   shop to customers.
+
+The public deployment is not considered complete until both services are
+deployed, Atlas is reachable from Render, CORS is verified, and the Stripe
+webhook signature and payment flow have been tested. Do not copy production
+secrets into this repository or send them in chat.
+
 Local test commands:
 
 ```powershell
