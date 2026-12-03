@@ -33,3 +33,5 @@
 - Typecheck, lint et build backend ont réussi.
 - MongoDB Atlas reste à configurer localement avec `MONGODB_URI`.
 - Connexion MongoDB Atlas vérifiée ensuite avec un ping réussi; l’URI a été fournie au processus de test uniquement et n’a pas été écrite dans un fichier.
+- `backend/.env` a ensuite été créé pour le lancement local; `git check-ignore backend/.env` a confirmé son exclusion.
+- `npm run db:verify -w backend` a réussi sur Atlas : CREATE, READ, UPDATE, DELETE; le produit de vérification a été supprimé.

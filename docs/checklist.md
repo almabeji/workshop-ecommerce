@@ -10,7 +10,7 @@
 - [x] Stripe CLI detected
 - [x] Production build verified
 - [x] Secrets are not tracked
-- [ ] MongoDB Atlas credentials configured
+- [x] MongoDB Atlas credentials configured locally (ignored by Git)
 - [ ] Stripe credentials configured
 
 ## Phase 1 - Architecture
@@ -36,3 +36,12 @@
 - [x] Mongoose model tests in MongoDB Memory Server
 - [x] Backend build, lint and typecheck
 - [x] MongoDB Atlas connection and ping verified
+- [x] Real MongoDB Atlas CRUD verification (temporary product removed)
+- [x] `backend/.env` confirmed ignored by Git
+
+## Phase 3 - Frontend foundation
+
+- [ ] React Router and application layout
+- [ ] Responsive design system
+- [ ] Route rendering tests
+- [ ] Frontend lint, typecheck and production build

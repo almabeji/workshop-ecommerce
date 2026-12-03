@@ -17,3 +17,4 @@
 - Choice: MongoDB Memory Server for model tests and Atlas as the production/local database.
 - Alternatives: tests against a shared local MongoDB or a live Atlas database.
 - Reason: memory isolation makes model tests repeatable while Atlas credentials remain a separate external configuration step.
+- Follow-up: keep the user's MongoDB URI in the ignored `backend/.env` for local runs; never print it in verification output.
