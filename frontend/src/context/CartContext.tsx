@@ -70,8 +70,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       runCartRequest(() => updateCartItemRequest(productId, quantity)),
     removeItem: (productId) => runCartRequest(() => removeCartItemRequest(productId)),
     clear: () => runCartRequest(clearCartRequest),
+    reload,
     dismissError: () => setError(""),
-  }), [cart, loading, error, runCartRequest]);
+  }), [cart, loading, error, reload, runCartRequest]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

@@ -12,6 +12,14 @@ import {
 import { fetchProductById, fetchProductCategories, fetchProducts } from "../api/products";
 import { AppRoutes } from "../App";
 import { CartProvider } from "../context/CartContext";
+import { AuthProvider } from "../context/AuthProvider";
+import { fetchCurrentUser } from "../api/auth";
+
+vi.mock("../api/auth", () => ({
+  fetchCurrentUser: vi.fn(),
+  loginUser: vi.fn(),
+  registerUser: vi.fn(),
+}));
 
 vi.mock("../api/cart", () => ({
   addCartItem: vi.fn(),
@@ -24,6 +32,31 @@ vi.mock("../api/products", () => ({
   fetchProductById: vi.fn(),
   fetchProductCategories: vi.fn(),
   fetchProducts: vi.fn(),
+}));
+vi.mock("../api/wishlist", () => ({
+  addWishlistItem: vi.fn(),
+  fetchWishlist: vi.fn().mockResolvedValue([]),
+  removeWishlistItem: vi.fn(),
+}));
+vi.mock("../api/reviews", () => ({
+  fetchProductReviews: vi.fn().mockResolvedValue({
+    reviews: [],
+    summary: { average: 0, count: 0 },
+  }),
+  submitProductReview: vi.fn(),
+}));
+vi.mock("../api/orders", () => ({
+  createOrderPaymentIntent: vi.fn(),
+  quoteOrder: vi.fn(),
+  fetchMyOrders: vi.fn().mockResolvedValue([]),
+}));
+vi.mock("../api/notifications", () => ({
+  fetchNotifications: vi.fn().mockResolvedValue([]),
+  markNotificationRead: vi.fn(),
+}));
+vi.mock("../lib/stripe", () => ({
+  isStripeConfigured: false,
+  stripePromise: null,
 }));
 
 const productResponse = {
@@ -55,7 +88,9 @@ function renderApp(initialEntry: string) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <CartProvider>
-        <AppRoutes />
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </CartProvider>
     </MemoryRouter>,
   );
@@ -63,6 +98,13 @@ function renderApp(initialEntry: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
+  vi.mocked(fetchCurrentUser).mockResolvedValue({
+    id: "user-1",
+    name: "Test User",
+    email: "test@example.com",
+    role: "customer",
+  });
   vi.mocked(fetchCart).mockResolvedValue(emptyCart);
   vi.mocked(addCartItem).mockResolvedValue(filledCart);
   vi.mocked(updateCartItem).mockResolvedValue(filledCart);
@@ -245,6 +287,18 @@ describe("application routes", () => {
     await waitFor(() => {
       expect(removeCartItem).toHaveBeenCalledWith("product-1");
     });
+  });
+
+  it("navigates from the cart to checkout and explains when Stripe is not configured", async () => {
+    vi.mocked(fetchCart).mockResolvedValue(filledCart);
+    renderApp("/cart");
+
+    await screen.findByRole("heading", { name: "NovaBook Test" });
+    fireEvent.click(screen.getByRole("link", { name: /continuer vers le paiement/i }));
+
+    expect(await screen.findByRole("heading", { name: /finaliser la commande/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /paiement stripe non configuré/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/1 998,00/)).toHaveLength(2);
   });
 
   it("clears the server-backed cart", async () => {

@@ -4,11 +4,20 @@ import { fetchProductById, fetchProductCategories, fetchProducts } from "./api/p
 import { ProductImage } from "./components/ProductImage";
 import { CartProvider } from "./context/CartContext";
 import { useCart } from "./context/useCart";
+import { AuthProvider } from "./context/AuthProvider";
+import { useAuth } from "./context/useAuth";
+import { AccountPage, AdminLoginPage, LoginPage, RegisterPage } from "./pages/AuthPages";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { CheckoutPage } from "./pages/CheckoutPage";
+import { ProductReviews } from "./pages/ProductReviews";
+import { WishlistPage } from "./pages/WishlistPage";
+import { addWishlistItem, fetchWishlist, removeWishlistItem } from "./api/wishlist";
 import "./styles/global.css";
 import type { Product, ProductListResponse } from "./types/product";
 
 function Layout() {
   const { cart } = useCart();
+  const { user, logout } = useAuth();
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -27,6 +36,12 @@ function Layout() {
           </NavLink>
           <NavLink to="/products">Catalogue</NavLink>
         </nav>
+        <div className="account-actions">
+          <Link className="account-link" to={user ? "/account" : "/login"}>
+            {user ? "Mon compte" : "Connexion"}
+          </Link>
+          {user && <button className="logout-link" onClick={logout}>Déconnexion</button>}
+        </div>
         <Link className="cart-link" to="/cart">
           <span className="cart-icon" aria-hidden="true">
             ◇
@@ -41,6 +56,13 @@ function Layout() {
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/products/:id" element={<ProductDetailsPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
@@ -387,12 +409,21 @@ function ProductCard({ product }: { product: Product }) {
 function ProductDetailsPage() {
   const { id = "" } = useParams();
   const { addItem, error: cartError, dismissError } = useCart();
+  const { user } = useAuth();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
+  const [wishlistState, setWishlistState] = useState<{ key: string; wishlisted: boolean }>({
+    key: "",
+    wishlisted: false,
+  });
+  const [wishlistBusy, setWishlistBusy] = useState(false);
+  const [wishlistError, setWishlistError] = useState("");
+  const wishlistKey = `${user?.id ?? ""}:${id}`;
+  const wishlisted = wishlistState.key === wishlistKey && wishlistState.wishlisted;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -410,6 +441,25 @@ function ProductDetailsPage() {
     return () => controller.abort();
   }, [id]);
 
+  useEffect(() => {
+    if (!user || !id) {
+      return;
+    }
+    let active = true;
+    void fetchWishlist()
+      .then((items) => {
+        if (active) {
+          setWishlistState({ key: wishlistKey, wishlisted: items.some((item) => item._id === id) });
+        }
+      })
+      .catch(() => {
+        if (active) setWishlistError("Impossible de charger vos favoris.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, user, wishlistKey]);
+
   async function handleAddToCart() {
     if (!product) return;
     setAdding(true);
@@ -421,6 +471,25 @@ function ProductDetailsPage() {
       return;
     } finally {
       setAdding(false);
+    }
+  }
+
+  async function toggleWishlist() {
+    if (!product || !user) return;
+    setWishlistBusy(true);
+    setWishlistError("");
+    try {
+      if (wishlisted) {
+        await removeWishlistItem(product._id);
+        setWishlistState({ key: wishlistKey, wishlisted: false });
+      } else {
+        await addWishlistItem(product._id);
+        setWishlistState({ key: wishlistKey, wishlisted: true });
+      }
+    } catch {
+      setWishlistError("Impossible de mettre à jour vos favoris.");
+    } finally {
+      setWishlistBusy(false);
     }
   }
 
@@ -470,6 +539,19 @@ function ProductDetailsPage() {
               {adding ? "Ajout…" : added ? "Ajouté au panier ✓" : "Ajouter au panier"}
             </button>
           </div>
+          {user ? (
+            <button
+              className="button button-dark wishlist-action"
+              onClick={() => void toggleWishlist()}
+              disabled={wishlistBusy}
+              aria-pressed={wishlisted}
+            >
+              {wishlistBusy ? "Mise à jour…" : wishlisted ? "Retirer des favoris" : "Ajouter aux favoris"}
+            </button>
+          ) : (
+            <Link className="text-link wishlist-action" to="/login">Connectez-vous pour enregistrer ce produit</Link>
+          )}
+          {wishlistError && <p className="auth-error" role="alert">{wishlistError}</p>}
           {cartError && <p className="inline-cart-error detail-cart-error" role="alert">{cartError} <button onClick={dismissError}>×</button></p>}
           <div className="specification-list">
             {product.specifications.map((specification) => (
@@ -478,6 +560,7 @@ function ProductDetailsPage() {
           </div>
         </div>
       </div>
+      <ProductReviews productId={product._id} />
     </section>
   );
 }
@@ -609,9 +692,9 @@ function CartPage() {
             <div className="cart-summary-row"><span>Articles ({cart.itemCount})</span><strong>{formatPrice(cart.totalAmount)}</strong></div>
             <div className="cart-summary-row cart-total"><span>Total</span><strong>{formatPrice(cart.totalAmount)}</strong></div>
             <p className="cart-stock-note">Disponibilité vérifiée selon le stock actuel.</p>
-            <button className="button button-primary checkout-placeholder" disabled>
+            <Link className="button button-primary checkout-placeholder" to="/checkout">
               Continuer vers le paiement <span aria-hidden="true">↗</span>
-            </button>
+            </Link>
           </aside>
         </div>
       )}
@@ -641,9 +724,11 @@ export function AppRoutes() {
 export function App() {
   return (
     <BrowserRouter>
-      <CartProvider>
-        <AppRoutes />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <AppRoutes />
+        </CartProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

@@ -9,6 +9,7 @@ export interface CartContextValue {
   updateItem: (productId: string, quantity: number) => Promise<void>;
   removeItem: (productId: string) => Promise<void>;
   clear: () => Promise<void>;
+  reload: () => Promise<void>;
   dismissError: () => void;
 }
 

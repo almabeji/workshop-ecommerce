@@ -4,7 +4,12 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.docker.example
 *.log
+*.pem
+*.key
+*.p12
+*.pfx
 .DS_Store
 .vite/
 *.tsbuildinfo

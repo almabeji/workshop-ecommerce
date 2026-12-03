@@ -1,0 +1,12 @@
+.git
+.github
+.vscode
+node_modules
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.docker.example
+*.log

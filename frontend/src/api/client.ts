@@ -4,6 +4,7 @@ const configuredUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const normalizedUrl = configuredUrl.replace(/\/+$/, "");
 const apiBaseUrl = normalizedUrl.endsWith("/api") ? normalizedUrl : `${normalizedUrl}/api`;
 const CART_ID_STORAGE_KEY = "nexora-cart-id";
+const TOKEN_STORAGE_KEY = "nexora-access-token";
 
 export const apiClient = axios.create({
   baseURL: apiBaseUrl,
@@ -11,7 +12,7 @@ export const apiClient = axios.create({
   headers: { Accept: "application/json" },
 });
 
-function getCartId(): string {
+export function getCartId(): string {
   let cartId = localStorage.getItem(CART_ID_STORAGE_KEY);
   if (!cartId) {
     cartId = crypto.randomUUID();
@@ -22,5 +23,7 @@ function getCartId(): string {
 
 apiClient.interceptors.request.use((config) => {
   config.headers.set("X-Cart-Id", getCartId());
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+  if (token) config.headers.set("Authorization", `Bearer ${token}`);
   return config;
 });
