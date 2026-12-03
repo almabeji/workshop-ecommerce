@@ -9,17 +9,21 @@ async function seed(): Promise<void> {
   }
 
   await connectDatabase(process.env.MONGODB_URI);
-  await Product.deleteMany({});
-  await Product.insertMany(
-    PRODUCTS.map((product) => ({
+  let inserted = 0;
+  for (const product of PRODUCTS) {
+    const existing = await Product.exists({ name: product.name });
+    if (existing) continue;
+
+    await Product.create({
       ...product,
       specifications: [
         { key: "Brand", value: product.brand },
         { key: "Category", value: product.category },
       ],
-    })),
-  );
-  console.log(`Seeded ${PRODUCTS.length} products.`);
+    });
+    inserted += 1;
+  }
+  console.log(`Added ${inserted} missing seed products.`);
   await disconnectDatabase();
 }
 

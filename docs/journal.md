@@ -43,3 +43,4 @@
 - Le premier contrôle responsive a détecté un débordement horizontal de l’illustration et une largeur minimale imposée; ces deux causes ont été corrigées et revérifiées dans le navigateur.
 - Tests de routing frontend ajoutés; lint, typecheck, tests et build validés.
 - Le catalogue reste volontairement non connecté; le branchement des vrais produits est prévu à la Phase 4.
+- Le seed n’a pas été exécuté sur Atlas afin de préserver les données existantes; son implémentation ne crée désormais que les produits absents et préserve les produits/stock déjà présents.

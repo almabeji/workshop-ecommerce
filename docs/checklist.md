@@ -38,6 +38,7 @@
 - [x] MongoDB Atlas connection and ping verified
 - [x] Real MongoDB Atlas CRUD verification (temporary product removed)
 - [x] `backend/.env` confirmed ignored by Git
+- [x] Seed made non-destructive; not run against Atlas to preserve existing data
 
 ## Phase 3 - Frontend foundation
 
