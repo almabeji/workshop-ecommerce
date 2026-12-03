@@ -35,4 +35,4 @@
 - [x] Seed script with 18 products across 8 categories
 - [x] Mongoose model tests in MongoDB Memory Server
 - [x] Backend build, lint and typecheck
-- [ ] Real MongoDB Atlas connection
+- [x] MongoDB Atlas connection and ping verified

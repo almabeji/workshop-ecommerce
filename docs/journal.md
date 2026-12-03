@@ -32,3 +32,4 @@
 - Les 5 tests Mongoose ont réussi avec MongoDB Memory Server.
 - Typecheck, lint et build backend ont réussi.
 - MongoDB Atlas reste à configurer localement avec `MONGODB_URI`.
+- Connexion MongoDB Atlas vérifiée ensuite avec un ping réussi; l’URI a été fournie au processus de test uniquement et n’a pas été écrite dans un fichier.
