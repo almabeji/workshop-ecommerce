@@ -43,4 +43,16 @@
 - Le premier contrôle responsive a détecté un débordement horizontal de l’illustration et une largeur minimale imposée; ces deux causes ont été corrigées et revérifiées dans le navigateur.
 - Tests de routing frontend ajoutés; lint, typecheck, tests et build validés.
 - Le catalogue reste volontairement non connecté; le branchement des vrais produits est prévu à la Phase 4.
-- Le seed n’a pas été exécuté sur Atlas afin de préserver les données existantes; son implémentation ne crée désormais que les produits absents et préserve les produits/stock déjà présents.
+
+## Phase 4
+
+- Ajout de l’API catalogue avec recherche échappée, filtre catégorie insensible à la casse, plage de prix, tri, pagination et détails produit.
+- Connexion du frontend via Axios à l’API réelle, avec recherche, filtres, pagination, états de chargement/erreur/vide, images et détail produit.
+- Le seed non destructif a ajouté 18 produits manquants dans Atlas et remplacé uniquement trois URL d’images de seed défaillantes; aucun stock ni autre donnée produit n’a été modifié.
+- Vérification Atlas : health connected, 18 produits, 8 catégories, filtre Laptops + prix renvoyant NovaBook 14; recherche NovaBook renvoyant un résultat.
+- Vérification navigateur : 12 cartes sur la première page et images décodées; la recherche et le filtre catégorie affichent NovaBook 14.
+- Les tests d’intégration backend utilisent MongoDB Memory Server; tests frontend couvrent catalogue, catégories et pagination.
+- Les essais de navigation ont atteint l’ancienne limite globale de 100 requêtes. Le seuil reste limité en production (300/15 min) et passe à 1000/15 min hors production; la recherche est temporisée à 300 ms pour réduire les appels pendant la saisie.
+- Le contrôle visuel desktop/mobile a confirmé les images du catalogue (12 cartes page 1, 6 cartes page 2) et l’absence de débordement horizontal sur mobile.
+- Le health check Atlas, le listing, les catégories et les filtres ont été revérifiés après le redémarrage backend; 20 requêtes de catalogue de contrôle ont toutes répondu HTTP 200.
+- Le seed non destructif a été exécuté sur Atlas : 18 produits ajoutés, puis trois images de seed corrigées sans toucher aux stocks.

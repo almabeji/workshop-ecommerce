@@ -18,6 +18,6 @@ async function start(): Promise<void> {
 }
 
 start().catch((error: unknown) => {
-  console.error("Failed to start backend:", error);
+  console.error(`Failed to start backend (${error instanceof Error ? error.name : "UnknownError"}). Check server configuration.`);
   process.exit(1);
 });

@@ -10,9 +10,16 @@ async function seed(): Promise<void> {
 
   await connectDatabase(process.env.MONGODB_URI);
   let inserted = 0;
+  let imagesUpdated = 0;
   for (const product of PRODUCTS) {
-    const existing = await Product.exists({ name: product.name });
-    if (existing) continue;
+    const existing = await Product.findOne({ name: product.name }).select("image");
+    if (existing) {
+      if (existing.image !== product.image) {
+        await Product.updateOne({ _id: existing._id }, { $set: { image: product.image } });
+        imagesUpdated += 1;
+      }
+      continue;
+    }
 
     await Product.create({
       ...product,
@@ -23,7 +30,7 @@ async function seed(): Promise<void> {
     });
     inserted += 1;
   }
-  console.log(`Added ${inserted} missing seed products.`);
+  console.log(`Added ${inserted} missing products and updated ${imagesUpdated} seed images.`);
   await disconnectDatabase();
 }
 

@@ -47,3 +47,16 @@
 - [x] Route rendering tests
 - [x] Frontend lint, typecheck and production build
 - [x] Browser smoke test at desktop and mobile widths
+
+## Phase 4 - Product catalog
+
+- [x] Product list API with search, category, price range, sorting and pagination
+- [x] Product categories API from MongoDB data
+- [x] Product detail API with invalid/missing ID handling
+- [x] Frontend API client connected to backend
+- [x] Catalog search, category and price filters, sorting and pagination
+- [x] Product detail page, stock information and product images
+- [x] Empty, loading and error states
+- [x] Atlas seeded with 18 products across 8 categories
+- [x] Confirmed Atlas-backed API filters and browser search flow
+- [x] Backend and frontend tests, lint, typecheck and production build

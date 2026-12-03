@@ -3,6 +3,7 @@ import express, { NextFunction, Request, Response } from "express";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import mongoose from "mongoose";
+import { productsRouter } from "./routes/products.routes.js";
 
 export const app = express();
 
@@ -15,7 +16,7 @@ app.use(
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 100,
+    limit: process.env.NODE_ENV === "production" ? 300 : 1000,
   }),
 );
 app.use(express.json());
@@ -28,7 +29,9 @@ app.get("/api/health", (_request: Request, response: Response) => {
   });
 });
 
+app.use("/api/products", productsRouter);
+
 app.use((error: unknown, _request: Request, response: Response, _next: NextFunction) => {
-  console.error(error);
+  console.error(`Request failed (${error instanceof Error ? error.name : "UnknownError"})`);
   response.status(500).json({ error: "Internal server error" });
 });

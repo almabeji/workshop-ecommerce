@@ -1,5 +1,9 @@
-import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { BrowserRouter, Link, NavLink, Route, Routes, useParams, useSearchParams } from "react-router-dom";
+import { fetchProductById, fetchProductCategories, fetchProducts } from "./api/products";
+import { ProductImage } from "./components/ProductImage";
 import "./styles/global.css";
+import type { Product, ProductListResponse } from "./types/product";
 
 function Layout() {
   return (
@@ -31,6 +35,7 @@ function Layout() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/products" element={<ProductsPage />} />
+          <Route path="/products/:id" element={<ProductDetailsPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
@@ -140,6 +145,65 @@ function HomePage() {
 }
 
 function ProductsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("search") || "";
+  const category = searchParams.get("category") || "";
+  const minPrice = searchParams.get("minPrice") || "";
+  const maxPrice = searchParams.get("maxPrice") || "";
+  const sort = (searchParams.get("sort") || "newest") as
+    | "newest"
+    | "price-asc"
+    | "price-desc"
+    | "name-asc";
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const [products, setProducts] = useState<ProductListResponse | null>(null);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryToken, setRetryToken] = useState(0);
+
+  const updateFilter = useCallback((key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (key !== "page") next.delete("page");
+    setSearchParams(next);
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchProductCategories(controller.signal)
+      .then(setCategories)
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Impossible de charger les catégories.");
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchProducts({
+      search,
+      category,
+      minPrice: minPrice ? Number(minPrice) : undefined,
+      maxPrice: maxPrice ? Number(maxPrice) : undefined,
+      sort,
+      page,
+      limit: 12,
+    }, controller.signal)
+      .then((result) => {
+        setProducts(result);
+        setError("");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Le catalogue est momentanément indisponible. Réessayez.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [search, category, minPrice, maxPrice, sort, page, retryToken]);
+
   return (
     <section className="inner-page content-width">
       <p className="eyebrow">
@@ -148,17 +212,205 @@ function ProductsPage() {
       </p>
       <h1>Le catalogue</h1>
       <p className="inner-description">
-        Retrouvez ici les équipements et composants disponibles.
+        Trouvez les composants et équipements qui correspondent à votre setup.
       </p>
-      <div className="notice-panel">
-        <span className="notice-number">01</span>
-        <div>
-          <h2>Le catalogue arrive bientôt.</h2>
-          <p>Les produits seront affichés ici dès que le catalogue sera connecté.</p>
+      <div className="catalog-toolbar">
+        <CatalogSearch key={search} search={search} onSearch={(value) => updateFilter("search", value)} />
+        <label className="filter-field">
+          <span className="sr-only">Filtrer par catégorie</span>
+          <select value={category} onChange={(event) => updateFilter("category", event.target.value)}>
+            <option value="">Toutes les catégories</option>
+            {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+        </label>
+        <label className="filter-field price-filter">
+          <span className="sr-only">Prix minimum en euros</span>
+          <input
+            type="number"
+            min="0"
+            value={minPrice}
+            onChange={(event) => updateFilter("minPrice", event.target.value)}
+            placeholder="Min. €"
+          />
+        </label>
+        <label className="filter-field price-filter">
+          <span className="sr-only">Prix maximum en euros</span>
+          <input
+            type="number"
+            min="0"
+            value={maxPrice}
+            onChange={(event) => updateFilter("maxPrice", event.target.value)}
+            placeholder="Max. €"
+          />
+        </label>
+        <label className="filter-field sort-field">
+          <span className="sr-only">Trier les produits</span>
+          <select value={sort} onChange={(event) => updateFilter("sort", event.target.value)}>
+            <option value="newest">Nouveautés</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="name-asc">Nom A–Z</option>
+          </select>
+        </label>
+      </div>
+      {error ? (
+        <div className="catalog-state catalog-error" role="alert">
+          <h2>Une erreur est survenue.</h2>
+          <p>{error}</p>
+          <button className="button button-dark" onClick={() => setRetryToken((current) => current + 1)}>
+            Réessayer
+          </button>
+        </div>
+      ) : loading ? (
+        <div className="catalog-state" role="status">Chargement du catalogue…</div>
+      ) : products?.data.length ? (
+        <>
+          <div className="catalog-result-line">
+            <span>{products.pagination.total} PRODUIT{products.pagination.total > 1 ? "S" : ""}</span>
+            {category && <button className="clear-filter" onClick={() => updateFilter("category", "")}>Effacer le filtre ×</button>}
+          </div>
+          <div className="product-grid">
+            {products.data.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+          {products.pagination.totalPages > 1 && (
+            <nav className="pagination" aria-label="Pagination du catalogue">
+              <button
+                className="page-button"
+                disabled={page <= 1}
+                onClick={() => updateFilter("page", String(page - 1))}
+              >
+                ← Précédent
+              </button>
+              <span>Page {page} / {products.pagination.totalPages}</span>
+              <button
+                className="page-button"
+                disabled={page >= products.pagination.totalPages}
+                onClick={() => updateFilter("page", String(page + 1))}
+              >
+                Suivant →
+              </button>
+            </nav>
+          )}
+        </>
+      ) : (
+        <div className="catalog-state">
+          <h2>Aucun produit trouvé.</h2>
+          <p>Essayez une autre recherche ou effacez vos filtres.</p>
+          <button className="button button-dark" onClick={() => setSearchParams({})}>Effacer les filtres</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function CatalogSearch({ search, onSearch }: { search: string; onSearch: (value: string) => void }) {
+  const [value, setValue] = useState(search);
+
+  useEffect(() => {
+    if (value === search) return;
+    const timeout = setTimeout(() => onSearch(value), 300);
+    return () => clearTimeout(timeout);
+  }, [onSearch, search, value]);
+
+  return (
+    <label className="search-field">
+      <span className="sr-only">Rechercher un produit</span>
+      <span className="search-icon" aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        placeholder="Rechercher un produit..."
+      />
+    </label>
+  );
+}
+
+function ProductCard({ product }: { product: Product }) {
+  return (
+    <article className="product-card">
+      <Link to={`/products/${product._id}`} className="product-card-image-link" aria-label={`Voir ${product.name}`}>
+        <ProductImage className="product-card-image" src={product.image} alt={product.name} />
+        <span className="product-category">{product.category}</span>
+      </Link>
+      <div className="product-card-content">
+        <div className="product-card-meta">
+          <span>{product.brand || "NEXORA SELECT"}</span>
+          <span className={product.stock > 0 ? "stock-available" : "stock-unavailable"}>
+            {product.stock > 0 ? "EN STOCK" : "ÉPUISÉ"}
+          </span>
+        </div>
+        <h2><Link to={`/products/${product._id}`}>{product.name}</Link></h2>
+        <p>{product.description}</p>
+        <div className="product-card-bottom">
+          <span className="product-price">{formatPrice(product.price)}</span>
+          <Link className="product-details-link" to={`/products/${product._id}`} aria-label={`Détails de ${product.name}`}>↗</Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ProductDetailsPage() {
+  const { id = "" } = useParams();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchProductById(id, controller.signal)
+      .then((result) => {
+        setProduct(result);
+        setError(false);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [id]);
+
+  if (loading) return <section className="inner-page content-width catalog-state" role="status">Chargement du produit…</section>;
+  if (error || !product) {
+    return (
+      <section className="inner-page content-width">
+        <p className="eyebrow">NEXORA / PRODUIT</p>
+        <h1>Produit introuvable.</h1>
+        <Link className="button button-primary details-back" to="/products">Retour au catalogue</Link>
+      </section>
+    );
+  }
+
+  return (
+    <section className="product-detail content-width">
+      <Link className="back-link" to="/products">← Retour au catalogue</Link>
+      <div className="product-detail-layout">
+        <ProductImage className="product-detail-image" src={product.image} alt={product.name} />
+        <div className="product-detail-copy">
+          <p className="eyebrow"><span className="eyebrow-dot" />{product.category.toUpperCase()}</p>
+          <p className="product-detail-brand">{product.brand || "NEXORA SELECT"}</p>
+          <h1>{product.name}</h1>
+          <p className="product-detail-description">{product.description}</p>
+          <p className="product-detail-stock">{product.stock > 0 ? `${product.stock} disponible(s)` : "Indisponible"}</p>
+          <p className="product-detail-price">{formatPrice(product.price)}</p>
+          <div className="specification-list">
+            {product.specifications.map((specification) => (
+              <div key={specification.key}><span>{specification.key}</span><strong>{specification.value}</strong></div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
+}
+
+function formatPrice(price: number): string {
+  return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(price);
 }
 
 function CartPage() {
