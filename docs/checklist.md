@@ -24,3 +24,15 @@
 - [x] Phase 1 lint scripts finalized
 - [x] Frontend HTTP smoke check verified
 - [x] Backend health HTTP smoke check verified
+
+## Phase 2 - Backend data
+
+- [x] Product Mongoose model
+- [x] Cart Mongoose model with TTL
+- [x] Order Mongoose model and payment intent unique index
+- [x] User Mongoose model
+- [x] MongoDB connection helper
+- [x] Seed script with 18 products across 8 categories
+- [x] Mongoose model tests in MongoDB Memory Server
+- [x] Backend build, lint and typecheck
+- [ ] Real MongoDB Atlas connection

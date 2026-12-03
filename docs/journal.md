@@ -23,3 +23,12 @@
 - Vérifications finales : lint, typecheck et build passants.
 - Le frontend a répondu HTTP 200 sur le port 5173.
 - Le backend a répondu `{"status":"ok"}` sur `/api/health` au port 5001 lors du smoke test.
+
+## Phase 2
+
+- Ajout des modèles Product, Cart, Order et User.
+- Ajout de l’expiration TTL du panier et d’un index unique sur l’identifiant Stripe.
+- Ajout d’un jeu de 18 produits répartis dans 8 catégories.
+- Les 5 tests Mongoose ont réussi avec MongoDB Memory Server.
+- Typecheck, lint et build backend ont réussi.
+- MongoDB Atlas reste à configurer localement avec `MONGODB_URI`.

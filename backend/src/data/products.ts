@@ -1,0 +1,31 @@
+export const CATEGORIES = [
+  "Laptops",
+  "CPUs",
+  "GPUs",
+  "Memory",
+  "Storage",
+  "Monitors",
+  "Peripherals",
+  "Networking",
+];
+
+export const PRODUCTS = [
+  { name: "NovaBook 14", description: "Portable 14-inch laptop with an efficient processor.", price: 899, category: "Laptops", stock: 12, brand: "Nova", featured: true, image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853" },
+  { name: "WorkStation Pro 16", description: "High-performance laptop for developers and creators.", price: 1699, category: "Laptops", stock: 7, brand: "Vertex", featured: true, image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45" },
+  { name: "Ryzen Core X8", description: "8-core desktop processor for gaming and productivity.", price: 329, category: "CPUs", stock: 20, brand: "Apex", featured: false, image: "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea" },
+  { name: "Intel Core Ultra 7", description: "High-efficiency processor with integrated graphics.", price: 399, category: "CPUs", stock: 15, brand: "Nexon", featured: false, image: "https://images.unsplash.com/photo-1555617981-dac3880eac6e" },
+  { name: "RTX Graphics 4070", description: "Modern graphics card for high-refresh gaming.", price: 649, category: "GPUs", stock: 9, brand: "Apex", featured: true, image: "https://images.unsplash.com/photo-1591488320449-011701bb6704" },
+  { name: "Arc Gamer GPU", description: "Balanced graphics card for 1440p gaming.", price: 479, category: "GPUs", stock: 11, brand: "Vertex", featured: false, image: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7" },
+  { name: "DDR5 Memory 32GB", description: "32GB dual-channel DDR5 memory kit.", price: 129, category: "Memory", stock: 30, brand: "Memora", featured: false, image: "https://images.unsplash.com/photo-1562976540-1502c2145186" },
+  { name: "RGB Memory 64GB", description: "64GB high-speed RGB memory kit.", price: 219, category: "Memory", stock: 18, brand: "Memora", featured: true, image: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b" },
+  { name: "NVMe SSD 1TB", description: "Fast PCIe NVMe solid-state drive.", price: 99, category: "Storage", stock: 25, brand: "FlashCore", featured: true, image: "https://images.unsplash.com/photo-1597872200888-9ba3fd8e5a8a" },
+  { name: "SSD 2TB", description: "High-capacity solid-state storage with reliable endurance.", price: 149, category: "Storage", stock: 21, brand: "FlashCore", featured: false, image: "https://images.unsplash.com/photo-1531492746076-161ca9bcad58" },
+  { name: "UltraWide Monitor 34", description: "34-inch 3440x1440 display for work and gaming.", price: 549, category: "Monitors", stock: 8, brand: "ViewMax", featured: true, image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf" },
+  { name: "Gaming Monitor 27", description: "27-inch 165 Hz IPS gaming monitor.", price: 299, category: "Monitors", stock: 14, brand: "ViewMax", featured: false, image: "https://images.unsplash.com/photo-1527443224154-1c7d9d6b2d0a" },
+  { name: "Mechanical Keyboard", description: "Hot-swappable mechanical keyboard with RGB lighting.", price: 119, category: "Peripherals", stock: 22, brand: "KeysPro", featured: true, image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3" },
+  { name: "Precision Wireless Mouse", description: "Lightweight wireless mouse with adjustable DPI.", price: 69, category: "Peripherals", stock: 35, brand: "KeysPro", featured: false, image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46" },
+  { name: "Wi-Fi 6 Router", description: "Tri-band Wi-Fi 6 router for low-latency networking.", price: 179, category: "Networking", stock: 16, brand: "NetWave", featured: false, image: "https://images.unsplash.com/photo-1606904825846-647eb07f5be2" },
+  { name: "USB-C Dock 12-in-1", description: "Docking station with display, network and USB ports.", price: 149, category: "Peripherals", stock: 19, brand: "Nexon", featured: false, image: "https://images.unsplash.com/photo-1625842268584-8f3296236761" },
+  { name: "Motherboard Z790", description: "ATX motherboard with PCIe 5.0 and DDR5 support.", price: 249, category: "CPUs", stock: 10, brand: "Apex", featured: false, image: "https://images.unsplash.com/photo-1518770660439-4636190af475" },
+  { name: "External SSD 2TB", description: "Portable USB-C solid-state drive.", price: 189, category: "Storage", stock: 17, brand: "FlashCore", featured: false, image: "https://images.unsplash.com/photo-1598662873358-0e77ddc6d2d1" },
+];

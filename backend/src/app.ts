@@ -2,6 +2,7 @@ import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import mongoose from "mongoose";
 
 export const app = express();
 
@@ -20,7 +21,11 @@ app.use(
 app.use(express.json());
 
 app.get("/api/health", (_request: Request, response: Response) => {
-  response.json({ status: "ok" });
+  const ready = mongoose.connection.readyState === 1;
+  response.status(ready ? 200 : 503).json({
+    status: ready ? "ok" : "unavailable",
+    database: ready ? "connected" : "disconnected",
+  });
 });
 
 app.use((error: unknown, _request: Request, response: Response, _next: NextFunction) => {

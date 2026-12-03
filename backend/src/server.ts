@@ -6,10 +6,12 @@ const port = Number(process.env.PORT || 5000);
 
 async function start(): Promise<void> {
   if (!process.env.MONGODB_URI) {
-    throw new Error("MONGODB_URI is required");
+    throw new Error("MONGODB_URI is required. Copy backend/.env.example to backend/.env.");
   }
 
-  await mongoose.connect(process.env.MONGODB_URI);
+  await mongoose.connect(process.env.MONGODB_URI, {
+    serverSelectionTimeoutMS: 10_000,
+  });
   app.listen(port, () => {
     console.log(`Backend listening on port ${port}`);
   });
