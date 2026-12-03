@@ -2,10 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useParams, useSearchParams } from "react-router-dom";
 import { fetchProductById, fetchProductCategories, fetchProducts } from "./api/products";
 import { ProductImage } from "./components/ProductImage";
+import { CartProvider } from "./context/CartContext";
+import { useCart } from "./context/useCart";
 import "./styles/global.css";
 import type { Product, ProductListResponse } from "./types/product";
 
 function Layout() {
+  const { cart } = useCart();
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -29,6 +32,7 @@ function Layout() {
             ◇
           </span>
           <span>Panier</span>
+          <span className="cart-count" aria-label={`${cart.itemCount} article(s)`}>{cart.itemCount}</span>
         </Link>
       </header>
       <main>
@@ -329,6 +333,24 @@ function CatalogSearch({ search, onSearch }: { search: string; onSearch: (value:
 }
 
 function ProductCard({ product }: { product: Product }) {
+  const { addItem, error: cartError, dismissError } = useCart();
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+
+  async function handleAdd() {
+    setAdding(true);
+    setAdded(false);
+    try {
+      await addItem(product._id, 1);
+      setAdded(true);
+      window.setTimeout(() => setAdded(false), 1800);
+    } catch {
+      return;
+    } finally {
+      setAdding(false);
+    }
+  }
+
   return (
     <article className="product-card">
       <Link to={`/products/${product._id}`} className="product-card-image-link" aria-label={`Voir ${product.name}`}>
@@ -348,6 +370,15 @@ function ProductCard({ product }: { product: Product }) {
           <span className="product-price">{formatPrice(product.price)}</span>
           <Link className="product-details-link" to={`/products/${product._id}`} aria-label={`Détails de ${product.name}`}>↗</Link>
         </div>
+        <button
+          className="add-cart-button"
+          onClick={() => void handleAdd()}
+          disabled={adding || product.stock < 1}
+          aria-label={`Ajouter ${product.name} au panier`}
+        >
+          {adding ? "Ajout…" : added ? "Ajouté ✓" : product.stock < 1 ? "Épuisé" : "Ajouter au panier"}
+        </button>
+        {cartError && <p className="inline-cart-error" role="alert">{cartError} <button onClick={dismissError}>×</button></p>}
       </div>
     </article>
   );
@@ -355,9 +386,13 @@ function ProductCard({ product }: { product: Product }) {
 
 function ProductDetailsPage() {
   const { id = "" } = useParams();
+  const { addItem, error: cartError, dismissError } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -374,6 +409,20 @@ function ProductDetailsPage() {
       });
     return () => controller.abort();
   }, [id]);
+
+  async function handleAddToCart() {
+    if (!product) return;
+    setAdding(true);
+    setAdded(false);
+    try {
+      await addItem(product._id, quantity);
+      setAdded(true);
+    } catch {
+      return;
+    } finally {
+      setAdding(false);
+    }
+  }
 
   if (loading) return <section className="inner-page content-width catalog-state" role="status">Chargement du produit…</section>;
   if (error || !product) {
@@ -398,6 +447,30 @@ function ProductDetailsPage() {
           <p className="product-detail-description">{product.description}</p>
           <p className="product-detail-stock">{product.stock > 0 ? `${product.stock} disponible(s)` : "Indisponible"}</p>
           <p className="product-detail-price">{formatPrice(product.price)}</p>
+          <div className="product-purchase-row">
+            <label className="quantity-control">
+              <span>Quantité</span>
+              <input
+                type="number"
+                min="1"
+                max={product.stock}
+                value={quantity}
+                onChange={(event) => {
+                  const next = Number(event.target.value);
+                  if (Number.isInteger(next) && next >= 1 && next <= product.stock) setQuantity(next);
+                }}
+                disabled={product.stock < 1}
+              />
+            </label>
+            <button
+              className="button button-primary"
+              onClick={() => void handleAddToCart()}
+              disabled={adding || product.stock < 1}
+            >
+              {adding ? "Ajout…" : added ? "Ajouté au panier ✓" : "Ajouter au panier"}
+            </button>
+          </div>
+          {cartError && <p className="inline-cart-error detail-cart-error" role="alert">{cartError} <button onClick={dismissError}>×</button></p>}
           <div className="specification-list">
             {product.specifications.map((specification) => (
               <div key={specification.key}><span>{specification.key}</span><strong>{specification.value}</strong></div>
@@ -414,6 +487,42 @@ function formatPrice(price: number): string {
 }
 
 function CartPage() {
+  const { cart, loading, error, updateItem, removeItem, clear, dismissError } = useCart();
+  const [busyItem, setBusyItem] = useState("");
+
+  async function updateQuantity(productId: string, quantity: number) {
+    setBusyItem(productId);
+    try {
+      await updateItem(productId, quantity);
+    } catch {
+      return;
+    } finally {
+      setBusyItem("");
+    }
+  }
+
+  async function remove(productId: string) {
+    setBusyItem(productId);
+    try {
+      await removeItem(productId);
+    } catch {
+      return;
+    } finally {
+      setBusyItem("");
+    }
+  }
+
+  async function emptyCart() {
+    setBusyItem("clear");
+    try {
+      await clear();
+    } catch {
+      return;
+    } finally {
+      setBusyItem("");
+    }
+  }
+
   return (
     <section className="inner-page content-width">
       <p className="eyebrow">
@@ -421,7 +530,16 @@ function CartPage() {
         NEXORA / VOTRE SÉLECTION
       </p>
       <h1>Votre panier</h1>
-      <div className="empty-state">
+      {loading ? (
+        <div className="catalog-state" role="status">Chargement du panier…</div>
+      ) : error && cart.items.length === 0 ? (
+        <div className="catalog-state catalog-error" role="alert">
+          <h2>Panier indisponible.</h2>
+          <p>{error}</p>
+          <button className="button button-dark" onClick={dismissError}>Fermer</button>
+        </div>
+      ) : cart.items.length === 0 ? (
+        <div className="empty-state">
         <div className="empty-icon" aria-hidden="true">
           ◇
         </div>
@@ -430,7 +548,73 @@ function CartPage() {
         <Link className="button button-primary" to="/products">
           Explorer le catalogue <span aria-hidden="true">↗</span>
         </Link>
-      </div>
+        </div>
+      ) : (
+        <div className="cart-layout">
+          <div className="cart-lines">
+            {cart.items.map(({ product, quantity, lineTotal }) => (
+              <article className="cart-line" key={product._id}>
+                <ProductImage className="cart-line-image" src={product.image} alt={product.name} />
+                <div className="cart-line-info">
+                  <span className="cart-line-category">{product.category}</span>
+                  <h2><Link to={`/products/${product._id}`}>{product.name}</Link></h2>
+                  <span className="cart-line-unit-price">{formatPrice(product.price)} / unité</span>
+                  <button
+                    className="remove-cart-item"
+                    onClick={() => void remove(product._id)}
+                    disabled={busyItem === product._id}
+                  >
+                    Retirer
+                  </button>
+                </div>
+                <div className="cart-line-end">
+                  <label className="cart-quantity">
+                    <span className="sr-only">Quantité de {product.name}</span>
+                    <button
+                      onClick={() => void updateQuantity(product._id, quantity - 1)}
+                      disabled={quantity <= 1 || busyItem === product._id}
+                      aria-label={`Diminuer quantité de ${product.name}`}
+                    >−</button>
+                    <input
+                      type="number"
+                      min="1"
+                      max={product.stock}
+                      value={quantity}
+                      disabled={busyItem === product._id}
+                      aria-label={`Quantité de ${product.name}`}
+                      onChange={(event) => {
+                        const next = Number(event.target.value);
+                        if (Number.isInteger(next) && next >= 1 && next <= product.stock) {
+                          void updateQuantity(product._id, next);
+                        }
+                      }}
+                    />
+                    <button
+                      onClick={() => void updateQuantity(product._id, quantity + 1)}
+                      disabled={quantity >= product.stock || busyItem === product._id}
+                      aria-label={`Augmenter quantité de ${product.name}`}
+                    >+</button>
+                  </label>
+                  <strong>{formatPrice(lineTotal)}</strong>
+                </div>
+              </article>
+            ))}
+          </div>
+          {error && <p className="inline-cart-error" role="alert">{error} <button onClick={dismissError}>×</button></p>}
+          <aside className="cart-summary">
+            <div className="cart-summary-label">
+              <span>RÉCAPITULATIF</span>
+              <button onClick={() => void emptyCart()} disabled={busyItem === "clear"}>Vider le panier</button>
+            </div>
+            <div className="cart-summary-row"><span>Articles ({cart.itemCount})</span><strong>{formatPrice(cart.totalAmount)}</strong></div>
+            <div className="cart-summary-row cart-total"><span>Total</span><strong>{formatPrice(cart.totalAmount)}</strong></div>
+            <p className="cart-stock-note">Disponibilité vérifiée selon le stock actuel.</p>
+            <button className="button button-primary checkout-placeholder" disabled>
+              Continuer vers le paiement <span aria-hidden="true">↗</span>
+            </button>
+          </aside>
+        </div>
+      )}
     </section>
   );
 }
@@ -457,7 +641,9 @@ export function AppRoutes() {
 export function App() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <CartProvider>
+        <AppRoutes />
+      </CartProvider>
     </BrowserRouter>
   );
 }

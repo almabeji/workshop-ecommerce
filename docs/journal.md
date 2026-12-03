@@ -56,3 +56,11 @@
 - Le contrôle visuel desktop/mobile a confirmé les images du catalogue (12 cartes page 1, 6 cartes page 2) et l’absence de débordement horizontal sur mobile.
 - Le health check Atlas, le listing, les catégories et les filtres ont été revérifiés après le redémarrage backend; 20 requêtes de catalogue de contrôle ont toutes répondu HTTP 200.
 - Le seed non destructif a été exécuté sur Atlas : 18 produits ajoutés, puis trois images de seed corrigées sans toucher aux stocks.
+
+## Phase 5
+
+- Ajout de l’API du panier invité : lecture, ajout, mise à jour des quantités, suppression d’un article et vidage du panier. Le serveur calcule les totaux et refuse les quantités dépassant le stock.
+- Le frontend conserve un identifiant UUID invité dans `localStorage`, partage l’état du panier et permet de gérer les articles depuis l’interface.
+- Les tests backend (3 suites, 18 tests) et frontend (12 tests) passent. Lint, typecheck et build de production passent dans les deux workspaces.
+- `npm run db:verify-cart -w backend` a vérifié le parcours READ, ADD, UPDATE, REMOVE et CLEAR directement contre Atlas; le panier de vérification temporaire a été supprimé.
+- `git check-ignore backend/.env` confirme que la configuration locale contenant l’URI reste exclue de Git.

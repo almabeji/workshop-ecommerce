@@ -2,9 +2,24 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, vi } from "vitest";
+import {
+  addCartItem,
+  clearCart,
+  fetchCart,
+  removeCartItem,
+  updateCartItem,
+} from "../api/cart";
 import { fetchProductById, fetchProductCategories, fetchProducts } from "../api/products";
 import { AppRoutes } from "../App";
+import { CartProvider } from "../context/CartContext";
 
+vi.mock("../api/cart", () => ({
+  addCartItem: vi.fn(),
+  clearCart: vi.fn(),
+  fetchCart: vi.fn(),
+  removeCartItem: vi.fn(),
+  updateCartItem: vi.fn(),
+}));
 vi.mock("../api/products", () => ({
   fetchProductById: vi.fn(),
   fetchProductCategories: vi.fn(),
@@ -29,8 +44,30 @@ const productResponse = {
   pagination: { page: 1, limit: 12, total: 13, totalPages: 2 },
 };
 
+const emptyCart = { items: [], totalAmount: 0, itemCount: 0 };
+const filledCart = {
+  items: [{ product: productResponse.data[0], quantity: 2, lineTotal: 1998 }],
+  totalAmount: 1998,
+  itemCount: 2,
+};
+
+function renderApp(initialEntry: string) {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <CartProvider>
+        <AppRoutes />
+      </CartProvider>
+    </MemoryRouter>,
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(fetchCart).mockResolvedValue(emptyCart);
+  vi.mocked(addCartItem).mockResolvedValue(filledCart);
+  vi.mocked(updateCartItem).mockResolvedValue(filledCart);
+  vi.mocked(removeCartItem).mockResolvedValue(emptyCart);
+  vi.mocked(clearCart).mockResolvedValue(emptyCart);
   vi.mocked(fetchProductCategories).mockResolvedValue(["Laptops", "Storage"]);
   vi.mocked(fetchProducts).mockResolvedValue(productResponse);
   vi.mocked(fetchProductById).mockResolvedValue(productResponse.data[0]);
@@ -38,11 +75,7 @@ beforeEach(() => {
 
 describe("application routes", () => {
   it("renders the home page and primary navigation", () => {
-    render(
-      <MemoryRouter initialEntries={["/"]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderApp("/");
 
     expect(
       screen.getByRole("heading", { name: /le bon matériel/i }),
@@ -50,27 +83,20 @@ describe("application routes", () => {
     expect(screen.getByRole("navigation", { name: /navigation principale/i })).toBeInTheDocument();
   });
 
-  it("navigates to the cart and offers a way to browse the catalogue", () => {
-    render(
-      <MemoryRouter initialEntries={["/"]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+  it("navigates to the cart and offers a way to browse the catalogue", async () => {
+    renderApp("/");
 
     fireEvent.click(screen.getByRole("link", { name: /panier/i }));
 
     expect(screen.getByRole("heading", { name: /^votre panier$/i })).toBeInTheDocument();
+    expect(await screen.findByText(/votre panier est encore vide/i)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /explorer le catalogue/i }),
     ).toHaveAttribute("href", "/products");
   });
 
   it("loads real catalog data on the catalogue route", async () => {
-    render(
-      <MemoryRouter initialEntries={["/"]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderApp("/");
 
     fireEvent.click(screen.getByRole("link", { name: /^catalogue$/i }));
 
@@ -83,11 +109,7 @@ describe("application routes", () => {
   });
 
   it("requests filtered results when a category is selected", async () => {
-    render(
-      <MemoryRouter initialEntries={["/products"]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderApp("/products");
 
     await screen.findByRole("heading", { name: "NovaBook Test" });
     fireEvent.change(screen.getByRole("combobox", { name: /filtrer par catégorie/i }), {
@@ -111,11 +133,7 @@ describe("application routes", () => {
   });
 
   it("debounces catalog search before requesting filtered results", async () => {
-    render(
-      <MemoryRouter initialEntries={["/products"]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderApp("/products");
 
     await screen.findByRole("heading", { name: "NovaBook Test" });
     fireEvent.change(screen.getByRole("searchbox", { name: /rechercher un produit/i }), {
@@ -139,11 +157,7 @@ describe("application routes", () => {
   });
 
   it("requests the selected minimum and maximum prices", async () => {
-    render(
-      <MemoryRouter initialEntries={["/products"]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderApp("/products");
 
     await screen.findByRole("heading", { name: "NovaBook Test" });
     fireEvent.change(screen.getByRole("spinbutton", { name: /prix minimum/i }), {
@@ -170,11 +184,7 @@ describe("application routes", () => {
   });
 
   it("requests the next page when pagination is used", async () => {
-    render(
-      <MemoryRouter initialEntries={["/products"]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderApp("/products");
 
     await screen.findByRole("heading", { name: "NovaBook Test" });
     fireEvent.click(screen.getByRole("button", { name: /suivant/i }));
@@ -196,24 +206,55 @@ describe("application routes", () => {
   });
 
   it("renders a not-found page for unknown paths", () => {
-    render(
-      <MemoryRouter initialEntries={["/unknown-route"]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderApp("/unknown-route");
 
     expect(screen.getByRole("heading", { name: /cette page n’existe pas/i })).toBeInTheDocument();
   });
 
   it("loads the selected product detail", async () => {
-    render(
-      <MemoryRouter initialEntries={["/products/product-1"]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderApp("/products/product-1");
 
     expect(await screen.findByRole("heading", { name: "NovaBook Test" })).toBeInTheDocument();
     expect(screen.getByText(/999,00/)).toBeInTheDocument();
     expect(fetchProductById).toHaveBeenCalledWith("product-1", expect.any(AbortSignal));
+  });
+
+  it("adds a product to the server-backed cart and updates its counter", async () => {
+    renderApp("/products/product-1");
+    await screen.findByRole("heading", { name: "NovaBook Test" });
+
+    fireEvent.click(screen.getByRole("button", { name: /ajouter au panier/i }));
+
+    expect(await screen.findByRole("link", { name: /2 article/i })).toBeInTheDocument();
+    expect(addCartItem).toHaveBeenCalledWith({ productId: "product-1", quantity: 1 });
+  });
+
+  it("renders cart quantities, totals and supports quantity changes and removal", async () => {
+    vi.mocked(fetchCart).mockResolvedValue(filledCart);
+    renderApp("/cart");
+
+    expect(await screen.findByRole("heading", { name: "NovaBook Test" })).toBeInTheDocument();
+    expect(screen.getAllByText(/1 998,00/)).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole("button", { name: /augmenter quantité/i }));
+    await waitFor(() => {
+      expect(updateCartItem).toHaveBeenCalledWith("product-1", 3);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /retirer/i }));
+    await waitFor(() => {
+      expect(removeCartItem).toHaveBeenCalledWith("product-1");
+    });
+  });
+
+  it("clears the server-backed cart", async () => {
+    vi.mocked(fetchCart).mockResolvedValue(filledCart);
+    renderApp("/cart");
+
+    await screen.findByRole("heading", { name: "NovaBook Test" });
+    fireEvent.click(screen.getByRole("button", { name: /vider le panier/i }));
+
+    await waitFor(() => expect(clearCart).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(/votre panier est encore vide/i)).toBeInTheDocument();
   });
 });

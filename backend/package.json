@@ -11,7 +11,8 @@
     "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand",
     "test:coverage": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand --coverage",
     "seed": "tsx src/scripts/seed.ts",
-    "db:verify": "tsx src/scripts/verify-database.ts"
+    "db:verify": "tsx src/scripts/verify-database.ts",
+    "db:verify-cart": "tsx src/scripts/verify-cart.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

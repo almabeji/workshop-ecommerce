@@ -60,3 +60,15 @@
 - [x] Atlas seeded with 18 products across 8 categories
 - [x] Confirmed Atlas-backed API filters and browser search flow
 - [x] Backend and frontend tests, lint, typecheck and production build
+
+## Phase 5 - Shopping cart
+
+- [x] Guest cart API with read, add, update, remove and clear operations
+- [x] Server-side totals and stock validation
+- [x] Persistent guest cart ID in the frontend and shared cart state
+- [x] Product-page add-to-cart controls, cart count and cart management view
+- [x] Empty, loading, stock-conflict and API-error states
+- [x] Backend and frontend cart tests
+- [x] Real MongoDB Atlas cart CRUD verification with temporary cart cleanup
+- [x] Backend and frontend lint, typecheck and production build
+- [x] `backend/.env` confirmed ignored by Git

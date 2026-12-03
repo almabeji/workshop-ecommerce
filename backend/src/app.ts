@@ -4,6 +4,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import mongoose from "mongoose";
 import { productsRouter } from "./routes/products.routes.js";
+import { cartRouter } from "./routes/cart.routes.js";
 
 export const app = express();
 
@@ -30,6 +31,7 @@ app.get("/api/health", (_request: Request, response: Response) => {
 });
 
 app.use("/api/products", productsRouter);
+app.use("/api/cart", cartRouter);
 
 app.use((error: unknown, _request: Request, response: Response, _next: NextFunction) => {
   console.error(`Request failed (${error instanceof Error ? error.name : "UnknownError"})`);
