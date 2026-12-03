@@ -35,3 +35,11 @@
 - Connexion MongoDB Atlas vérifiée ensuite avec un ping réussi; l’URI a été fournie au processus de test uniquement et n’a pas été écrite dans un fichier.
 - `backend/.env` a ensuite été créé pour le lancement local; `git check-ignore backend/.env` a confirmé son exclusion.
 - `npm run db:verify -w backend` a réussi sur Atlas : CREATE, READ, UPDATE, DELETE; le produit de vérification a été supprimé.
+
+## Phase 3
+
+- Mise en place de l’identité visuelle Nexora, du routing et des pages d’accueil, catalogue, panier et 404.
+- Ajout de styles responsive et d’une illustration CSS sans ressources produits fictives.
+- Le premier contrôle responsive a détecté un débordement horizontal de l’illustration et une largeur minimale imposée; ces deux causes ont été corrigées et revérifiées dans le navigateur.
+- Tests de routing frontend ajoutés; lint, typecheck, tests et build validés.
+- Le catalogue reste volontairement non connecté; le branchement des vrais produits est prévu à la Phase 4.

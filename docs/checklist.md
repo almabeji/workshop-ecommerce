@@ -41,7 +41,8 @@
 
 ## Phase 3 - Frontend foundation
 
-- [ ] React Router and application layout
-- [ ] Responsive design system
-- [ ] Route rendering tests
-- [ ] Frontend lint, typecheck and production build
+- [x] React Router and application layout
+- [x] Responsive design system
+- [x] Route rendering tests
+- [x] Frontend lint, typecheck and production build
+- [x] Browser smoke test at desktop and mobile widths
