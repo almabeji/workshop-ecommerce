@@ -76,6 +76,9 @@ Deployment configuration is prepared in `render.yaml` and `vercel.json`. The
 Render Blueprint uses the free web-service plan by default; free services may
 sleep when idle, so choose a paid always-on plan in Render if the shop must
 respond without a cold start.
+The Render build installs development dependencies for TypeScript compilation,
+builds the backend, then prunes development dependencies from the deployed
+service.
 
 1. In MongoDB Atlas, create or select a production database and a dedicated
    database user. Add the Render service's outbound IP ranges to the Atlas

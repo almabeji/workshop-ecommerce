@@ -147,6 +147,7 @@
 - Ajout de `vercel.json` pour le build Vite du workspace frontend et le fallback SPA; ajout de `.vercel/` au `.gitignore`.
 - README documente les étapes Atlas, les variables à saisir dans les dashboards, CORS, Stripe live webhook, bootstrap admin production et les vérifications publiques. Aucun secret de production n’a été demandé ni enregistré.
 - Aucun déploiement public n’a encore été lancé : il faut configurer les accès Atlas/Render/Vercel/Stripe dans leurs interfaces et publier les fichiers de configuration sur GitHub.
+- Le premier build Blueprint Render a échoué car `NODE_ENV=production` faisait omettre les dépendances TypeScript de développement pendant `npm ci`. La commande Render installe maintenant les dépendances de build avec `npm ci --include=dev`, compile le backend, puis retire les dépendances de développement avec `npm prune --omit=dev`. Cette séquence a été vérifiée localement avec `NODE_ENV=production`; build backend réussi et prune runtime sans vulnérabilité détectée.
 
 ## Phase 12 - Gestion admin
 
